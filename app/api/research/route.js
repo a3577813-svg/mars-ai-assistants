@@ -10,6 +10,7 @@ export async function POST(request) {
     const body = await request.json();
     const { mode, grade, role, project, topic, relevance, problem, object, subject, goal, tasks, methods, hypothesis, expectedResult, sources } = body;
     if (mode !== 'teacher' || !topic?.trim() || !goal?.trim() || !project?.trim()) return Response.json({error:'Укажите режим, проект, тему и цель исследования.'},{status:400});
+    if(!(typeof sources==='string' && /https?:\/\/[^\s<>"']+\.[^\s<>"']+/i.test(sources))) return Response.json({error:'Укажите хотя бы одну ссылку на найденную научную статью.'},{status:400});
     const prompt = `Ты — Gemini Deep Research, научно-аналитический движок АНО ЦСКП «МАРС», Обнинск. Подготовь полноценный научно-аналитический отчёт на русском языке.
 Режим: ${mode === 'student' ? 'учебный (материалы для самостоятельной работы школьника, не выдавай непроверенные выводы за его собственные)' : 'профессиональный (аналитика для педагога)'}. Класс: ${grade || 'не указан'}. Роль: ${role || 'не указана'}.
 Проект: ${project}. Тема: ${topic}. Актуальность: ${relevance || 'обосновать по проверенным источникам'}. Проблема: ${problem || 'уточнить по источникам'}. Объект: ${object || 'не задан'}. Предмет: ${subject || 'не задан'}. Цель: ${goal}. Задачи: ${tasks || 'сформулировать исходя из цели'}. Методы: ${methods || 'анализ научной литературы и сравнительный анализ'}. Гипотеза: ${hypothesis || 'не предоставлена — не придумывай подтверждение'}. Предполагаемый результат: ${expectedResult || 'не указан'}.
